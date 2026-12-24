@@ -17,8 +17,8 @@ V.Amigo=()=>{const a=s.amigos.find(x=>x[0]===quem),posts=demos(AMIGOS).filter(x=
 return `${sair}<div class="row" style="justify-content:flex-start;margin-top:16px"><div class="av" style="display:grid;place-content:center;font-size:28px;color:var(--g)">${esc(quem[0]||"")}</div><div><h2>${esc(quem)}</h2><span class="m">Perfil de exemplo</span></div></div>
 <div class="card">${linha("Vídeos curtos hoje",(a?a[1]:45)+" min")}${linha("Dias de consistência",4)}${linha("Atividades no mês",9)}</div>
 <div class="card on"><h2>Compromisso com ${esc(quem)}</h2>${!p?`<button data-z="convn">Abrir compromisso</button>`:p.nome===quem?`<button data-z="parc">Ver compromisso</button>`:`<p class="m">Você já tem um compromisso com ${esc(p.nome)}. Encerre para abrir outro.</p><button class="o" data-z="parc">Ver</button>`}</div>${posts.map(post).join("")}`};
-// 5 só o 1º do ranking (amigos ou comunidade) cria e encerra desafios
-const lider=()=>s.amigos.every(a=>s.uso<a[1])||s.grupos.some(i=>s.uso<G[i][4]);
+// só o 1º do ranking (amigos ou comunidade) ou quem tem Premium cria e encerra desafios
+const lider=()=>s.premium||s.amigos.every(a=>s.uso<a[1])||s.grupos.some(i=>s.uso<G[i][4]);
 const perfilB=V.Perfil,comuB=V.Comunidade;
 V.Perfil=()=>`<div class="card on" style="margin-top:16px"><div class="row"><h2>Offly Wrapped</h2><button data-z="wrap">Ver meu mês</button></div></div>`+perfilB();
 V.Comunidade=()=>(chat===null?`<div class="card on" style="margin-top:16px"><div class="row"><h2>Desafio coletivo</h2><button data-z="desafio">Ver</button></div></div>`:"")+comuB();
