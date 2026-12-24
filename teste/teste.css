@@ -6,3 +6,4 @@ textarea.campo{min-height:84px;resize:vertical}
 #guia{position:fixed;inset:0;z-index:28;background:#000a;display:grid;place-items:end center;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}#guia[hidden]{display:none}
 #guia .card{max-width:430px;width:100%;max-height:85vh;overflow-y:auto;margin:0;padding:22px;animation:in .3s var(--curva) both}#guia h1{margin:0 0 10px}#guia p{margin-bottom:10px}#guia button{width:100%;padding:13px}
 .notas{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.lema{font-size:17px;line-height:1.45;font-weight:600;color:#fff;border-left:3px solid var(--g);padding-left:14px;margin:0 0 16px}
