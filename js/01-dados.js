@@ -2,7 +2,7 @@ let P={r:{},i:0};try{P=JSON.parse(localStorage.getItem("offly_perfil"))||P}catch
 const esc=t=>String(t).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
 const menor=()=>P.r.idade==="Menos de 18 anos";
 const saud=()=>{const h=new Date().getHours();return h<12?"Bom dia":h<18?"Boa tarde":"Boa noite"};
-let s={tab:"Hoje",lim:60,uso:0,premium:false,grupos:[],aberto:null,cat:"Tudo",cursos:[],serie:0,desafio:true,amigos:[["Marina",31],["Caio",48],["Bia",72]]};
+let s={tab:"Hoje",lim:60,uso:0,premium:false,grupos:[],turmas:[],aberto:null,cat:"Tudo",cursos:[],serie:0,desafio:true,amigos:[["Marina",31],["Caio",48],["Bia",72]]};
 try{s={...s,...JSON.parse(localStorage.getItem("offly2"))}}catch(e){}
 s.cursos=s.cursos.filter(i=>i!==4);if(s.cat==="Sedução")s.cat="Tudo";
 const $=i=>document.getElementById(i);
