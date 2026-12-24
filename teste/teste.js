@@ -72,8 +72,10 @@ if(T.enviou)return `<h1>Valeu por ajudar!</h1><div class="card on" role="status"
 if(!viuPremium)return telaPremium();
 return `<h1>O que você achou?</h1><p>São 8 perguntas rápidas. Seja sincero: crítica ajuda mais do que elogio.</p><p class="m">Não escreva nomes, telefones ou outros dados pessoais.</p>${PT.map(([k,q,op,ob],i)=>`<div class="card"><h2>${i+1}. ${q}</h2>${op?op.map(o=>`<button class="op" data-r="op" data-k="${k}" data-v="${o}" aria-pressed="${T.resp[k]===o}">${o}</button>`).join(""):`<textarea class="campo" data-rt="${k}" maxlength="500" aria-label="${q}" placeholder="${ob?"Escreva aqui":"Opcional"}">${esc(T.resp[k]||"")}</textarea>`}${k==="preco"?campoQuanto()+'<p style="margin-top:10px"><button class="link" data-r="premium">Rever o que o Premium libera</button></p>':""}</div>`).join("")}<p role="alert">${falta}</p><button data-r="manda">Enviar opinião</button>`};
 document.addEventListener("input",e=>{const k=e.target.dataset.rt;if(k){T.resp[k]=e.target.value;guardaT()}});
+// a apresentação aparece sempre antes do cadastro, também ao recarregar no meio ou refazer; o aceite só é pedido uma vez
 let apresentou=false;
-function pedeAceite(){const m=$("aceite"),sim=!T.aceite;m.hidden=!sim;ob.inert=sim;if(!sim)return;m.scrollTop=0;
+document.addEventListener("click",e=>{if(e.target.dataset.a==="refazer"){apresentou=false;pedeAceite()}});
+function pedeAceite(){const m=$("aceite"),sim=!T.aceite||(!P.ok&&!apresentou);m.hidden=!sim;ob.inert=sim;if(!sim)return;m.scrollTop=0;
 if(!apresentou){m.innerHTML=`<div class="box in"><h1>Conheça o Offly</h1><p class="lema">“Seu tempo é seu bem mais precioso. Viva com a consciência disso.”</p><p>O Offly ajuda você a passar menos tempo em vídeos curtos, como TikTok, Reels e Shorts, e a usar esse tempo no que importa para você.</p>
 <div class="card on"><h2>🏆 Desafios com amigos</h2><p>Criem uma meta juntos, acompanhem o progresso e descubram quem consegue rolar menos a tela.</p></div>
 <div class="card on"><h2>📚 Troque o scroll por aprendizado</h2><p>Reduza os vídeos curtos, ganhe pontos e troque por cursos de idiomas, esportes, cinema e muito mais. O tempo de tela passa a trabalhar a seu favor.</p></div>
