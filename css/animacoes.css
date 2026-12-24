@@ -1,0 +1,35 @@
+:root{--rapido:.16s;--entrada:.45s;--curva:cubic-bezier(.2,.7,.3,1)}
+button{transition:transform var(--rapido) var(--curva),filter var(--rapido),background-color .25s,border-color .25s,color .25s}
+button:active:not(:disabled){transform:scale(.96)}
+.card{transition:transform .2s var(--curva),border-color .25s}
+@media(hover:hover){button:hover:not(:disabled){filter:brightness(1.15)}.card:has(button):hover{transform:translateY(-2px);border-color:#4dfa9a66}}
+.campo,select{transition:border-color .25s,box-shadow .25s}.campo:focus,select:focus{border-color:var(--g);box-shadow:0 0 0 3px #4dfa9a26}.campo:not(:placeholder-shown){border-color:#4dfa9a77}
+#v.entra>*{animation:in var(--entrada) var(--curva) backwards}
+#v.entra>:nth-child(2){animation-delay:.05s}#v.entra>:nth-child(3){animation-delay:.1s}#v.entra>:nth-child(4){animation-delay:.15s}#v.entra>:nth-child(n+5){animation-delay:.2s}
+.foto{animation:surge .6s ease}@keyframes surge{from{opacity:0}}
+#ob{z-index:21;background:none}
+.box{position:relative;transition:opacity .2s,transform .2s}.box.sai{opacity:0;transform:translateY(-12px) scale(.98)}
+.box.in{animation:none}.box.in>*{animation:in var(--entrada) var(--curva) backwards}
+.box.in>h1{animation-delay:.05s}.box.in>p{animation-delay:.12s}.box.in>.op{animation-delay:.18s}.box.in>.op:nth-of-type(n+3){animation-delay:.24s}.box.in>.op:nth-of-type(n+6){animation-delay:.3s}.box.in>.row{animation-delay:.3s}
+.op.pop{animation:pop .2s var(--curva)}@keyframes pop{50%{transform:scale(1.02)}}
+.tr .w{animation:palavra .65s var(--curva) both}@keyframes palavra{from{opacity:0;transform:translateY(16px) scale(.94)}}
+.tr h1{color:#f2fff8}.tr .nome{color:var(--g);text-shadow:0 0 18px #4dfa9a55}
+.tr>p:last-child{margin-top:40px}
+nav{gap:2px}nav button{flex:1 1 auto;max-width:none;padding:8px 3px;white-space:nowrap}nav{max-width:100%}
+@media(max-width:360px){nav button{font-size:9px;padding:8px 1px}}
+.series{display:grid;grid-template-columns:1fr 1fr;gap:8px}.series button{border-radius:14px;background:var(--card);border-color:var(--line);color:var(--txt);text-align:left;padding:10px 12px}.series button[aria-pressed=true]{border-color:var(--g);color:var(--g);background:#4dfa9a18}.series progress{display:block;appearance:none;height:5px;margin-top:6px;border:0;border-radius:9px;overflow:hidden;background:var(--line)}.series progress::-webkit-progress-bar{background:var(--line)}.series progress::-webkit-progress-value{background:var(--g)}.series progress::-moz-progress-bar{background:var(--g)}
+.link{background:none;border:0;padding:0;color:var(--g);font:inherit;font-weight:600;text-decoration:underline}
+#cubos{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:hidden;pointer-events:none}#cubos[hidden]{display:none}
+.grupo{position:absolute;width:0;height:0;perspective:600px;animation:flutua var(--t) ease-in-out infinite alternate}
+.giro{transform-style:preserve-3d;animation:gira3d var(--t) ease-in-out infinite alternate}
+.cubo{position:absolute;width:var(--l);height:var(--l);transform-style:preserve-3d}
+.cubo i{position:absolute;inset:0;border:1px solid #0d3a22}
+.cubo i:nth-child(1){background:#35c977;transform:translateZ(calc(var(--l)/2))}
+.cubo i:nth-child(2){background:#1f8a52;transform:rotateY(90deg) translateZ(calc(var(--l)/2))}
+.cubo i:nth-child(3){background:#86ffbd;transform:rotateX(90deg) translateZ(calc(var(--l)/2))}
+@keyframes flutua{to{transform:translate3d(10px,-28px,0) scale(1.08)}}
+@keyframes gira3d{from{transform:rotateX(-28deg) rotateY(25deg)}to{transform:rotateX(-18deg) rotateY(65deg)}}
+#aviso{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));z-index:30;width:min(90%,360px);transform:translate(-50%,-160%);opacity:0;visibility:hidden;pointer-events:none;transition:.45s var(--curva);background:var(--card);border:1px solid var(--g);border-radius:18px;padding:12px 16px;text-align:center}
+#aviso.on{transform:translate(-50%,0);opacity:1;visibility:visible}#aviso b{font-size:22px;color:var(--g);display:block}
+.conf{position:fixed;left:50%;top:35%;width:9px;height:9px;background:var(--g);z-index:29;pointer-events:none;animation:conf .9s ease-out both}@keyframes conf{to{transform:translate(var(--x),var(--y)) rotate(220deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
