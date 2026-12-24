@@ -1,5 +1,5 @@
 // Versão de teste: aceite, coleta anônima e perguntas de opinião. O app em si fica em js/.
-let T={id:"",aceite:"",fila:[],passo:-1,cad:false,seg:0,resp:{},enviou:false};
+let T={id:"",aceite:"",fila:[],passo:-1,cad:false,seg:0,resp:{},enviou:false,vistas:[],notas:{}};
 try{T={...T,...JSON.parse(localStorage.getItem("offly_teste"))}}catch(e){}
 const novoId=()=>crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 if(!T.id)T.id=novoId();
@@ -24,14 +24,35 @@ let antes_=foto_(),telaT="";
 const detalhe={atividade:()=>{const a=U.atv.at(-1),n=Object.values(CAT).join().split(",").some(x=>x.split(":")[0]===a.nome);return{nome:n?a.nome:"Outra",min:a.min,publicacao:a.tipo}},foco:()=>({min:U.sessoes.at(-1).min}),missao:()=>({nome:(MIS[missoes().ok.at(-1)]||[])[1]}),comunidade:()=>({nome:G[s.grupos.at(-1)][0]}),curso:()=>({nome:C[s.cursos.at(-1)][1]}),dia_minutos:()=>({minutos:s.uso,limite:alvo()})};
 const desenha=draw;
 draw=function(){desenha();if(!P.ok)return;const n=foto_();for(const k in n)if(n[k]>antes_[k])anota(k,detalhe[k]?detalhe[k]():{});antes_=n;
-if(s.tab!==telaT){telaT=s.tab;anota("tela",{nome:telaT})}$("opiniao").hidden=s.tab==="Opiniao"};
+if(s.tab!==telaT){telaT=s.tab;anota("tela",{nome:rotulo(telaT)})}$("opiniao").hidden=s.tab==="Opiniao";
+$("sobre").hidden=!GUIA[s.tab];if(GUIA[s.tab]&&T.aceite&&!T.vistas.includes(s.tab))abreGuia()};
+// explicação de cada aba: abre sozinha na primeira visita e depois pelo link "O que é esta aba?"
+const GUIA={
+Hoje:["É o seu painel do dia. O círculo mostra quantos minutos de vídeos curtos você já viu e quanto falta para o seu limite.","Logo abaixo estão suas metas e três missões que dão pontos. No Modo Foco, você marca um tempo para se dedicar a algo sem distrações."],
+Fora:["É onde você registra o que faz longe da tela: um treino, uma leitura, um encontro com amigos. Cada atividade tem foto e rende pontos.","Você também vê o que seus amigos estão fazendo. A foto pode sumir em 24 horas ou ficar no seu perfil."],
+Comunidade:["É onde você reduz o tempo de tela junto com outras pessoas. Compare seus minutos com os dos amigos: quem usa menos fica na frente.","Você também pode entrar em grupos com interesses parecidos e participar de desafios coletivos."],
+Progresso:["Mostra sua evolução: quanto tempo você recuperou na semana e sua média por dia.","Aqui também ficam os níveis e as conquistas que você desbloqueia usando o Offly."],
+Cursos:["Os pontos que você ganha podem virar algo novo. A ideia é trocá-los por cursos de línguas, esportes, cinema e outros temas.","Alguns cursos são exclusivos do plano Premium."],
+Perfil:["Reúne suas informações: foto, nível, pontos, atividades e publicações.","Veja também o Offly Wrapped, um resumo do seu mês para compartilhar nos Stories."]};
+const SIMULADO={Hoje:"o tempo de vídeos é simulado. Toque em “+10 min de vídeos” para ver o círculo mudar.",Fora:"os amigos e as fotos deles são exemplos. O que você registrar fica só no seu aparelho.",Comunidade:"as pessoas, os grupos e as conversas são exemplos.",Progresso:"o gráfico da semana é simulado, porque o app ainda não mede o seu celular.",Cursos:"os cursos são exemplos e não dá para assistir a eles ainda.",Perfil:"o Wrapped usa dados inventados."};
+let voltaFoco=null;
+function abreGuia(){const g=$("guia"),t=s.tab;if(!g.hidden)return;g.innerHTML=`<div class="card on" role="dialog" aria-modal="true" aria-labelledby="gt"><h1 id="gt">${rotulo(t)}</h1>${GUIA[t].map(x=>`<p>${x}</p>`).join("")}<p class="m">Neste teste, ${SIMULADO[t]}</p><button data-r="entendi">Entendi</button></div>`;
+g.hidden=false;document.querySelector("main").inert=$("n").inert=true;voltaFoco=document.activeElement;g.querySelector("button").focus({preventScroll:true})}
+function fechaGuia(){const g=$("guia");if(g.hidden)return;g.hidden=true;document.querySelector("main").inert=$("n").inert=false;if(!T.vistas.includes(s.tab)){T.vistas.push(s.tab);guardaT();draw()}}
+$("guia").addEventListener("click",e=>{if(e.target.id==="guia")fechaGuia()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")fechaGuia()});
+// avaliação rápida no fim de cada aba e convite para a opinião completa
+const avalia=t=>{const n=T.notas[t]||{};return `<div class="card"><h2>O que você achou da aba ${rotulo(t)}?</h2><div class="notas">${["Gostei","Mais ou menos","Não gostei"].map(o=>`<button class="${n.nota===o?"":"o"}" data-r="nota" data-k="${t}" data-v="${o}" aria-pressed="${n.nota===o}">${o}</button>`).join("")}</div>${!n.nota?"":n.ok?'<p class="m" role="status" style="margin-top:8px">Obrigado! Isso ajuda a melhorar o Offly.</p>':`<textarea class="campo" data-rc="${t}" maxlength="500" aria-label="O que você mudaria nesta aba?" placeholder="O que você mudaria? (opcional)">${esc(n.texto||"")}</textarea><button data-r="comenta" data-k="${t}">Enviar comentário</button>`}</div>`};
+const convite=()=>pode()&&!T.enviou&&T.vistas.length>=4?'<div class="card on" style="margin-top:16px"><h2>Já conheceu o app?</h2><p>Conte o que achou. São 8 perguntas rápidas.</p><p style="margin-top:8px"><button data-r="abre">Dar opinião</button></p></div>':"";
+Object.keys(GUIA).forEach(t=>{const f=V[t];V[t]=()=>{const h=f(),dentro=(t==="Fora"&&(F.reg||F.atv))||(t==="Comunidade"&&chat!==null);return dentro||!pode()?h:convite()+h+avalia(t)}});
+document.addEventListener("input",e=>{const k=e.target.dataset.rc;if(k){T.notas[k].texto=e.target.value;guardaT()}});
 // em que pergunta as pessoas param e as respostas de múltipla escolha (sem apelido e sem textos livres)
 const passoB=passo;
 passo=function(a){passoB(a);if(!P.ok&&P.i>T.passo){T.passo=P.i;if(menor()){T.fila=[];guardaT()}const x=S[P.i];if(typeof x==="number")anota("cadastro_passo",{pergunta:Q[x][0]})}
 if(P.ok&&!T.cad){T.cad=true;const r={};["idade","app","tempo","meta","objetivo","motivos","planos","desafios","origem"].forEach(k=>r[k]=P.r[k]);anota("cadastro",r);envia()}};
 // perguntas do teste: chave, pergunta, opções (sem opções = texto), obrigatória
 const PT=[["entendeu","Com suas palavras, para que serve o Offly?",0,1],
-["favorita","Qual parte você mais usaria?",["Metas e limite do dia","Missões","Modo Foco","Registrar atividades","Comunidade e desafios","Pontos e conquistas","Cursos","Offly Wrapped","Nenhuma"],1],
+["favorita","Qual parte você mais usaria?",["Metas e limite do dia","Missões","Modo Foco","Viver (registrar atividades)","Comunidade e desafios","Pontos e conquistas","Cursos","Offly Wrapped","Nenhuma"],1],
 ["confuso","O que foi confuso, travou ou fez falta?",0,0],
 ["volta","Você abriria o Offly de novo amanhã?",["Com certeza","Provavelmente","Talvez","Provavelmente não","Não"],1],
 ["porque","Por quê?",0,1],
@@ -43,11 +64,17 @@ V.Opiniao=()=>{if(T.aceite!=="sim"||menor())return `<h1>Dar opinião</h1><div cl
 if(T.enviou)return `<h1>Valeu por ajudar!</h1><div class="card on" role="status">${T.fila.some(x=>x.tipo==="opiniao")?"Sua opinião está guardada neste aparelho e será enviada assim que houver conexão.":"Sua opinião foi enviada."}</div><p class="m">Seu código neste teste: ${T.id}</p><p><button class="o" data-r="refaz">Responder de novo</button></p>`;
 return `<h1>O que você achou?</h1><p>São 8 perguntas rápidas. Seja sincero: crítica ajuda mais do que elogio.</p><p class="m">Não escreva nomes, telefones ou outros dados pessoais.</p>${PT.map(([k,q,op,ob],i)=>`<div class="card"><h2>${i+1}. ${q}</h2>${op?op.map(o=>`<button class="op" data-r="op" data-k="${k}" data-v="${o}" aria-pressed="${T.resp[k]===o}">${o}</button>`).join(""):`<textarea class="campo" data-rt="${k}" maxlength="500" aria-label="${q}" placeholder="${ob?"Escreva aqui":"Opcional"}">${esc(T.resp[k]||"")}</textarea>`}</div>`).join("")}<p role="alert">${falta}</p><button data-r="manda">Enviar opinião</button>`};
 document.addEventListener("input",e=>{const k=e.target.dataset.rt;if(k){T.resp[k]=e.target.value;guardaT()}});
-function pedeAceite(){const m=$("aceite"),sim=!T.aceite;m.hidden=!sim;ob.inert=sim;if(!sim)return;
-m.innerHTML=`<div class="box"><h1>Você está testando o Offly</h1><p>Este é um piloto. Tempo de tela, amigos, comunidades, cursos e Premium são simulados: o app não lê o uso do seu celular e nada é cobrado.</p><div class="card"><h2>O que enviamos se você participar</h2><ul><li>suas escolhas no cadastro, como faixa etária e objetivo</li><li>as telas que você abre, o que faz nelas e por quanto tempo</li><li>suas respostas às perguntas de opinião</li></ul></div><div class="card"><h2>O que não enviamos</h2><p>Apelido, fotos, legendas, mensagens e nomes de amigos ficam só neste aparelho.</p></div><p class="m">Usamos esses dados só para melhorar o Offly e os apagamos até 90 dias após o fim do teste. Eles ficam guardados no Supabase, em um servidor nos Estados Unidos. Você é identificado por um código aleatório. Participar é opcional. Para apagar antes, mande seu código a quem te enviou o link: ${T.id}</p><button data-r="sim">Tenho 18 anos ou mais e quero participar</button><button class="o" data-r="nao">Usar sem enviar dados</button></div>`}
+let apresentou=false;
+function pedeAceite(){const m=$("aceite"),sim=!T.aceite;m.hidden=!sim;ob.inert=sim;if(!sim)return;m.scrollTop=0;
+if(!apresentou){m.innerHTML=`<div class="box in"><h1>Conheça o Offly</h1><p>O Offly é um aplicativo para quem quer passar menos tempo em vídeos curtos, como TikTok, Reels e Shorts, e mais tempo vivendo.</p><div class="card on"><h2>Como funciona</h2><ul><li>Você escolhe quanto quer reduzir por dia e acompanha seu limite.</li><li>Cumpre missões e registra o que faz longe da tela.</li><li>Ganha pontos, participa de desafios com amigos e vê sua evolução.</li></ul></div><p>Você não precisa apagar nenhum app. A ideia é decidir quando eles entram na sua vida.</p><p class="m" style="margin-top:10px">Esta é uma versão de teste, e sua opinião vai ajudar a definir o que muda.</p><button data-r="segue">Continuar</button></div>`;return}
+m.innerHTML=`<div class="box"><h1>Antes de começar o teste</h1><p>Tempo de tela, amigos, comunidades, cursos e Premium são simulados: o app não lê o uso do seu celular e nada é cobrado.</p><div class="card"><h2>O que enviamos se você participar</h2><ul><li>suas escolhas no cadastro, como faixa etária e objetivo</li><li>as telas que você abre, o que faz nelas e por quanto tempo</li><li>suas avaliações das abas e respostas às perguntas de opinião</li></ul></div><div class="card"><h2>O que não enviamos</h2><p>Apelido, fotos, legendas, mensagens e nomes de amigos ficam só neste aparelho.</p></div><p class="m">Usamos esses dados só para melhorar o Offly e os apagamos até 90 dias após o fim do teste. Eles ficam guardados no Supabase, em um servidor nos Estados Unidos. Você é identificado por um código aleatório. Participar é opcional. Para apagar antes, mande seu código a quem te enviou o link: ${T.id}</p><button data-r="sim">Tenho 18 anos ou mais e quero participar</button><button class="o" data-r="nao">Usar sem enviar dados</button></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;const {r,k,v}=b.dataset;falta="";
 if(r==="sim"||r==="nao"){T.aceite=r;guardaT();pedeAceite();if(r==="sim"){anota("entrou",{largura:innerWidth});if(P.ok){T.cad=false;passo()}else{T.passo=-1;passo()}envia()}draw();return}
 if(r==="rever"){T.aceite="";guardaT();pedeAceite();return}
+if(r==="segue"){apresentou=true;pedeAceite();return}
+if(r==="guia"){abreGuia();return}if(r==="entendi"){fechaGuia();return}
+if(r==="nota"){T.notas[k]={...T.notas[k],nota:v,ok:false};guardaT();anota("aba",{aba:rotulo(k),nota:v})}
+if(r==="comenta"){const n=T.notas[k];n.ok=true;guardaT();if((n.texto||"").trim())anota("aba",{aba:rotulo(k),nota:n.nota,comentario:n.texto.trim()});envia()}
 if(r==="abre")s.tab="Opiniao";
 if(r==="op"){T.resp[k]=v;guardaT()}
 if(r==="refaz")T.enviou=false;
