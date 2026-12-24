@@ -1,5 +1,5 @@
 // Versão de teste: aceite, coleta anônima e perguntas de opinião. O app em si fica em js/.
-let T={id:"",aceite:"",fila:[],passo:-1,cad:false,seg:0,resp:{},enviou:false,vistas:[],notas:{}};
+let T={versao:VERSAO,id:"",aceite:"",fila:[],passo:-1,cad:false,seg:0,resp:{},enviou:false,vistas:[],notas:{}};
 try{T={...T,...JSON.parse(localStorage.getItem("offly_teste"))}}catch(e){}
 const novoId=()=>crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 if(!T.id)T.id=novoId();
@@ -94,4 +94,6 @@ if(r==="refaz")T.enviou=false;
 if(r==="manda"){const n=PT.findIndex(q=>q[3]&&!String(T.resp[q[0]]||"").trim());const q=valor();if(n>=0)falta=`Falta responder a pergunta ${n+1}.`;else if(T.resp.preco==="Não"&&!(q<14.9))falta="Na pergunta sobre o Premium, escreva um valor menor que R$ 14,90, só com números. Pode ser 0.";else{const {quanto,...resp}=T.resp;anota("opiniao",{...resp,pagaria_ate:T.resp.preco==="Sim"?14.9:q,segundos_de_uso:T.seg+(desde?Math.round((Date.now()-desde)/1000):0)});T.enviou=true;guardaT();envia().then(()=>envia())}}
 draw();if(["abre","refaz","avaliar","premium"].includes(r)||(r==="manda"&&T.enviou))scrollTo(0,0)});
 if(T.aceite)anota("entrou",{largura:innerWidth});
+// quem volta sempre começa pela aba Hoje, nunca no meio da avaliação
+s.tab="Hoje";
 passo(true);pedeAceite();draw();envia();
