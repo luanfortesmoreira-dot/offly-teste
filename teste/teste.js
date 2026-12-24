@@ -57,12 +57,20 @@ const PT=[["entendeu","Com suas palavras, para que serve o Offly?",0,1],
 ["volta","Você abriria o Offly de novo amanhã?",["Com certeza","Provavelmente","Talvez","Provavelmente não","Não"],1],
 ["porque","Por quê?",0,1],
 ["permissao","No app final, você deixaria o Offly medir e bloquear os apps de vídeo?",["Sim, medir e bloquear","Só medir","Não","Depende"],1],
-["preco","O que você acha do Premium por R$ 14,90 por mês?",["Pagaria","Pagaria se fosse mais barato","Usaria só o grátis","Não usaria"],1],
+["preco","Você pagaria R$ 14,90 por mês pelo Premium?",["Sim","Não"],1],
 ["proximidade","Você conhece quem criou o Offly?",["Sou amigo ou da família","Conheço pouco","Não conheço"],1]];
-let falta="";
+let falta="",viuPremium=false;
+if(!["Sim","Não"].includes(T.resp.preco))delete T.resp.preco;
+// valor digitado (aceita vírgula); NaN se não for um número
+const valor=()=>{const x=String(T.resp.quanto||"").replace(/R\$|\s/g,"").replace(",",".");return /^\d+(\.\d{1,2})?$/.test(x)?+x:NaN};
+const campoQuanto=()=>T.resp.preco==="Não"?`<label for="quanto" style="display:block;margin-top:12px;color:var(--g);font-weight:600">Quanto você pagaria por mês?</label><input class="campo" id="quanto" data-rt="quanto" inputmode="decimal" maxlength="8" placeholder="Ex.: 7,90" value="${esc(T.resp.quanto||"")}"><p class="m">Em reais. Se não pagaria nada, escreva 0.</p>`:"";
+// o que o plano pago libera, comparado com o grátis
+const PLANOS=[["👥 Comunidades","Participe de 1","Entre em quantas quiser"],["📚 Cursos","Cursos abertos, trocados por pontos",`Também os exclusivos, como ${C.filter(c=>c[3]&&c[0]!=="Sedução").map(c=>c[1]).join(", ")}`],["🚫 Anúncios","Com anúncios","Sem anúncios"],["📊 Estatísticas","Métricas básicas e conquistas","Relatórios mais completos da sua evolução"],["🏆 Desafios","Desafios coletivos com amigos","Desafios extras"]];
+const telaPremium=()=>`<h1>Antes de avaliar, conheça o Premium</h1><p>O Offly é gratuito. O Premium é um plano opcional, por <b>R$ 14,90 por mês</b>, para quem quer ir além.</p>${PLANOS.map(([n,g,p])=>`<div class="card"><h2>${n}</h2><div class="plano"><div><small>Grátis</small><p>${g}</p></div><div class="pago"><small>Premium</small><p>${p}</p></div></div></div>`).join("")}<p class="m">Esta é a proposta do Premium. Ele ainda não está à venda, e os cursos são exemplos.</p><p style="margin-top:12px"><button data-r="avaliar">Continuar para a avaliação</button></p>`;
 V.Opiniao=()=>{if(T.aceite!=="sim"||menor())return `<h1>Dar opinião</h1><div class="card">${menor()?"Neste teste, só coletamos respostas de maiores de 18 anos.":"Você escolheu usar sem guardar seus dados."}</div>${menor()?"":'<button data-r="rever">Quero participar</button>'}`;
 if(T.enviou)return `<h1>Valeu por ajudar!</h1><div class="card on" role="status">${T.fila.some(x=>x.tipo==="opiniao")?"Sua opinião está guardada neste aparelho e será enviada assim que houver conexão.":"Sua opinião foi enviada."}</div><p class="m">Seu código neste teste: ${T.id}</p><p><button class="o" data-r="refaz">Responder de novo</button></p>`;
-return `<h1>O que você achou?</h1><p>São 8 perguntas rápidas. Seja sincero: crítica ajuda mais do que elogio.</p><p class="m">Não escreva nomes, telefones ou outros dados pessoais.</p>${PT.map(([k,q,op,ob],i)=>`<div class="card"><h2>${i+1}. ${q}</h2>${op?op.map(o=>`<button class="op" data-r="op" data-k="${k}" data-v="${o}" aria-pressed="${T.resp[k]===o}">${o}</button>`).join(""):`<textarea class="campo" data-rt="${k}" maxlength="500" aria-label="${q}" placeholder="${ob?"Escreva aqui":"Opcional"}">${esc(T.resp[k]||"")}</textarea>`}</div>`).join("")}<p role="alert">${falta}</p><button data-r="manda">Enviar opinião</button>`};
+if(!viuPremium)return telaPremium();
+return `<h1>O que você achou?</h1><p>São 8 perguntas rápidas. Seja sincero: crítica ajuda mais do que elogio.</p><p class="m">Não escreva nomes, telefones ou outros dados pessoais.</p>${PT.map(([k,q,op,ob],i)=>`<div class="card"><h2>${i+1}. ${q}</h2>${op?op.map(o=>`<button class="op" data-r="op" data-k="${k}" data-v="${o}" aria-pressed="${T.resp[k]===o}">${o}</button>`).join(""):`<textarea class="campo" data-rt="${k}" maxlength="500" aria-label="${q}" placeholder="${ob?"Escreva aqui":"Opcional"}">${esc(T.resp[k]||"")}</textarea>`}${k==="preco"?campoQuanto()+'<p style="margin-top:10px"><button class="link" data-r="premium">Rever o que o Premium libera</button></p>':""}</div>`).join("")}<p role="alert">${falta}</p><button data-r="manda">Enviar opinião</button>`};
 document.addEventListener("input",e=>{const k=e.target.dataset.rt;if(k){T.resp[k]=e.target.value;guardaT()}});
 let apresentou=false;
 function pedeAceite(){const m=$("aceite"),sim=!T.aceite;m.hidden=!sim;ob.inert=sim;if(!sim)return;m.scrollTop=0;
@@ -79,10 +87,11 @@ if(r==="segue"){apresentou=true;pedeAceite();return}
 if(r==="guia"){abreGuia();return}if(r==="entendi"){fechaGuia();return}
 if(r==="nota"){T.notas[k]={...T.notas[k],nota:v,ok:false};guardaT();anota("aba",{aba:rotulo(k),nota:v})}
 if(r==="comenta"){const n=T.notas[k];n.ok=true;guardaT();if((n.texto||"").trim())anota("aba",{aba:rotulo(k),nota:n.nota,comentario:n.texto.trim()});envia()}
-if(r==="abre")s.tab="Opiniao";
+if(r==="abre"){s.tab="Opiniao";viuPremium=false}
+if(r==="avaliar")viuPremium=true;if(r==="premium")viuPremium=false;
 if(r==="op"){T.resp[k]=v;guardaT()}
 if(r==="refaz")T.enviou=false;
-if(r==="manda"){const n=PT.findIndex(q=>q[3]&&!String(T.resp[q[0]]||"").trim());if(n>=0)falta=`Falta responder a pergunta ${n+1}.`;else{anota("opiniao",{...T.resp,segundos_de_uso:T.seg+(desde?Math.round((Date.now()-desde)/1000):0)});T.enviou=true;guardaT();envia().then(()=>envia())}}
-draw();if(["abre","refaz"].includes(r)||(r==="manda"&&T.enviou))scrollTo(0,0)});
+if(r==="manda"){const n=PT.findIndex(q=>q[3]&&!String(T.resp[q[0]]||"").trim());const q=valor();if(n>=0)falta=`Falta responder a pergunta ${n+1}.`;else if(T.resp.preco==="Não"&&!(q<14.9))falta="Na pergunta sobre o Premium, escreva um valor menor que R$ 14,90, só com números. Pode ser 0.";else{const {quanto,...resp}=T.resp;anota("opiniao",{...resp,pagaria_ate:T.resp.preco==="Sim"?14.9:q,segundos_de_uso:T.seg+(desde?Math.round((Date.now()-desde)/1000):0)});T.enviou=true;guardaT();envia().then(()=>envia())}}
+draw();if(["abre","refaz","avaliar","premium"].includes(r)||(r==="manda"&&T.enviou))scrollTo(0,0)});
 if(T.aceite)anota("entrou",{largura:innerWidth});
 passo(true);pedeAceite();draw();envia();
