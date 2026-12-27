@@ -29,7 +29,6 @@ nav button[aria-current]{color:var(--g);border-color:var(--line)}
 .campo{display:block;width:100%;margin:8px 0;padding:13px;font:inherit;background:var(--card);color:#fff;border:1px solid var(--line);border-radius:14px}
 .tr{min-height:80vh;display:grid;place-content:center;justify-items:center;text-align:center}
 .w{display:inline-block;animation:in .5s ease both}
-.orb{width:70px;height:70px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--g);animation:gira 1.4s linear infinite;margin-bottom:24px}
 @keyframes gira{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){.in,.orb{animation:none}.w,.linha{animation:none!important}}
 .linha{stroke-dasharray:1;animation:traco 1.4s ease both}@keyframes traco{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}

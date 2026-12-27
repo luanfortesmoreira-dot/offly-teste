@@ -48,7 +48,8 @@ Object.keys(GUIA).forEach(t=>{const f=V[t];V[t]=()=>{const h=f(),dentro=(t==="Fo
 document.addEventListener("input",e=>{const k=e.target.dataset.rc;if(k){T.notas[k].texto=e.target.value;guardaT()}});
 // em que pergunta as pessoas param e as respostas de múltipla escolha (sem apelido e sem textos livres)
 // as perguntas mudaram: recomeça a contagem de quem estava no meio
-if(T.cadV!==2){T.cadV=2;T.passo=-1}
+if(!T.cadV)T.passo=-1;else if(T.cadV===2&&T.passo>=4)T.passo++;
+T.cadV=3;
 // quem aceitou o teste já confirmou ter 18 anos ou mais
 const confirma18=()=>{if(T.aceite==="sim"&&!sabeIdade()){P.r.maior=true;salva()}};confirma18();
 aoEscolher=(pergunta,resposta)=>{anota("cadastro_passo",{pergunta,resposta});envia()};
