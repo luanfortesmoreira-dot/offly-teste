@@ -1,5 +1,5 @@
 // Versão de teste: aceite, coleta anônima e perguntas de opinião. O app em si fica em js/.
-let T={versao:VERSAO,id:"",aceite:"",fila:[],passo:-1,cad:false,seg:0,resp:{},enviou:false,vistas:[],notas:{}};
+let T={versao:VERSAO,id:"",aceite:"",fila:[],passo:-1,cad:false,seg:0,resp:{},enviou:false,vistas:[],notas:{},q:0,guardadas:{}};
 try{T={...T,...JSON.parse(localStorage.getItem("offly_teste"))}}catch(e){}
 const novoId=()=>crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
 if(!T.id)T.id=novoId();
@@ -50,12 +50,12 @@ document.addEventListener("input",e=>{const k=e.target.dataset.rc;if(k){T.notas[
 const passoB=passo;
 passo=function(a){passoB(a);if(!P.ok&&P.i>T.passo){T.passo=P.i;if(menor()){T.fila=[];guardaT()}const x=S[P.i];if(typeof x==="number")anota("cadastro_passo",{pergunta:Q[x][0]})}
 if(P.ok&&!T.cad){T.cad=true;const r={};["idade","app","tempo","meta","objetivo","motivos","planos","desafios","origem"].forEach(k=>r[k]=P.r[k]);anota("cadastro",r);envia()}};
-// perguntas do teste: chave, pergunta, opções (sem opções = texto), obrigatória
-const PT=[["entendeu","Com suas palavras, para que serve o Offly?",0,1],
+// perguntas do teste, uma por tela: chave, pergunta, opções (sem opções = texto), obrigatória
+const PT=[["entendeu","Com suas palavras, para que serve o Offly?",0,0],
 ["favorita","Qual parte você mais usaria?",["Metas e limite do dia","Missões","Modo Foco","Viver (registrar atividades)","Comunidade e desafios","Pontos e conquistas","Cursos","Offly Wrapped","Nenhuma"],1],
 ["confuso","O que foi confuso, travou ou fez falta?",0,0],
 ["volta","Você abriria o Offly de novo amanhã?",["Com certeza","Provavelmente","Talvez","Provavelmente não","Não"],1],
-["porque","Por quê?",0,1],
+["porque","Por quê?",0,0],
 ["permissao","No app final, você deixaria o Offly medir e bloquear os apps de vídeo?",["Sim, medir e bloquear","Só medir","Não","Depende"],1],
 ["preco","Você pagaria R$ 14,90 por mês pelo Premium?",["Sim","Não"],1],
 ["proximidade","Você conhece quem criou o Offly?",["Sou amigo ou da família","Conheço pouco","Não conheço"],1]];
@@ -70,7 +70,16 @@ const telaPremium=()=>`<h1>Antes de avaliar, conheça o Premium</h1><p>O Offly �
 V.Opiniao=()=>{if(T.aceite!=="sim"||menor())return `<h1>Dar opinião</h1><div class="card">${menor()?"Neste teste, só coletamos respostas de maiores de 18 anos.":"Você escolheu usar sem guardar seus dados."}</div>${menor()?"":'<button data-r="rever">Quero participar</button>'}`;
 if(T.enviou)return `<h1>Valeu por ajudar!</h1><div class="card on" role="status">${T.fila.some(x=>x.tipo==="opiniao")?"Sua opinião está guardada neste aparelho e será enviada assim que houver conexão.":"Sua opinião foi enviada."}</div><p class="m">Seu código neste teste: ${T.id}</p><p><button class="o" data-r="refaz">Responder de novo</button></p>`;
 if(!viuPremium)return telaPremium();
-return `<h1>O que você achou?</h1><p>São 8 perguntas rápidas. Seja sincero: crítica ajuda mais do que elogio.</p><p class="m">Não escreva nomes, telefones ou outros dados pessoais.</p>${PT.map(([k,q,op,ob],i)=>`<div class="card"><h2>${i+1}. ${q}</h2>${op?op.map(o=>`<button class="op" data-r="op" data-k="${k}" data-v="${o}" aria-pressed="${T.resp[k]===o}">${o}</button>`).join(""):`<textarea class="campo" data-rt="${k}" maxlength="500" aria-label="${q}" placeholder="${ob?"Escreva aqui":"Opcional"}">${esc(T.resp[k]||"")}</textarea>`}${k==="preco"?campoQuanto()+'<p style="margin-top:10px"><button class="link" data-r="premium">Rever o que o Premium libera</button></p>':""}</div>`).join("")}<p role="alert">${falta}</p><button data-r="manda">Enviar opinião</button>`};
+const i=T.q=Math.min(Math.max(T.q||0,0),PT.length-1),[k,q,op]=PT[i],fim=i===PT.length-1;
+return `<div class="row passo"><button class="o" data-r="${i?"antes":"premium"}">Voltar</button><span class="m">${i+1} de ${PT.length}</span></div><div class="seg" aria-hidden="true">${PT.map((_,n)=>`<i class="${n<=i?"on":""}"></i>`).join("")}</div>
+<h1>${k==="porque"&&T.resp.volta?`Você respondeu “${T.resp.volta}” para abrir o Offly de novo amanhã. Por quê?`:q}</h1>${i?"":'<p class="m">Seja sincero: crítica ajuda mais do que elogio. Cada resposta é guardada quando você toca em “Próxima”.</p>'}
+${op?op.map(o=>`<button class="op" data-r="op" data-k="${k}" data-v="${o}" aria-pressed="${T.resp[k]===o}">${o}</button>`).join(""):`<textarea class="campo" rows="5" data-rt="${k}" maxlength="500" aria-label="${q}" placeholder="Escreva aqui">${esc(T.resp[k]||"")}</textarea><p class="m">Não escreva nomes, telefones ou outros dados pessoais.</p>`}${k==="preco"?campoQuanto()+'<p style="margin-top:10px"><button class="link" data-r="premium">Rever o que o Premium libera</button></p>':""}
+<p role="alert">${falta}</p><div class="row passo">${op?"<span></span>":'<button class="link" data-r="pula">Pular</button>'}<button data-r="${fim?"manda":"prox"}">${fim?"Enviar opinião":"Próxima"}</button></div>`};
+// valida a pergunta atual; devolve o aviso ou ""
+const confere=()=>{const [k,,op,ob]=PT[T.q],v=String(T.resp[k]||"").trim();if(op)return !v&&ob?"Escolha uma opção para continuar.":k==="preco"&&v==="Não"&&!(valor()<14.9)?"Escreva um valor menor que R$ 14,90, só com números. Pode ser 0.":"";return v?"":"Escreva uma resposta ou toque em “Pular”."};
+const ate=()=>T.resp.preco==="Sim"?14.9:valor();
+// guarda cada resposta ao avançar, para não perder quem para no meio; só repete se a resposta mudou
+function guardaResp(){const k=PT[T.q][0],v=String(T.resp[k]||"").trim(),d={pergunta:k,resposta:v,...(k==="preco"?{pagaria_ate:ate()}:{}),...(v?{}:{pulou:true})},j=JSON.stringify(d);if(T.guardadas[k]===j)return;T.guardadas[k]=j;anota("resposta",d)}
 document.addEventListener("input",e=>{const k=e.target.dataset.rt;if(k){T.resp[k]=e.target.value;guardaT()}});
 // a apresentação aparece sempre antes do cadastro, também ao recarregar no meio ou refazer; o aceite só é pedido uma vez
 let apresentou=false;
@@ -81,7 +90,7 @@ if(!apresentou){m.innerHTML=`<div class="box in"><h1>Conheça o Offly</h1><p cla
 <div class="card on"><h2>📚 Troque o scroll por aprendizado</h2><p>Reduza os vídeos curtos, ganhe pontos e troque por cursos de idiomas, esportes, cinema e muito mais. O tempo de tela passa a trabalhar a seu favor.</p></div>
 <div class="card on"><h2>👥 Comunidades</h2><p>Entre em grupos com interesses parecidos com os seus e evolua com pessoas que têm o mesmo objetivo.</p></div>
 <p>Você não precisa apagar nenhum app. É você quem decide quando eles entram na sua vida.</p><p class="m" style="margin-top:10px">Esta é uma versão de teste: por enquanto, amigos, comunidades e cursos são exemplos.</p><button data-r="segue">Continuar</button></div>`;return}
-m.innerHTML=`<div class="box"><h1>Antes de começar o teste</h1><p>Tempo de tela, amigos, comunidades, cursos e Premium são simulados: o app não lê o uso do seu celular e nada é cobrado.</p><p style="margin-top:10px">Se você participar, guardamos algumas informações sobre o seu uso, para saber o que funciona e o que precisa melhorar.</p><div class="card"><h2>O que guardamos</h2><ul><li>as opções que você marcar no cadastro, como faixa etária e objetivo</li><li>as partes do app que você usa, por quanto tempo, e o tipo e a duração das atividades que registrar</li><li>o que você achou do app</li></ul></div><div class="card"><h2>O que não guardamos</h2><p>Seu apelido, suas fotos e legendas, suas mensagens e os nomes de amigos e grupos que você adicionar. Isso fica só no seu celular.</p></div><p class="m">Usamos esses dados só para melhorar o Offly e os apagamos até 90 dias após o fim do teste. Eles ficam guardados no Supabase, em um servidor nos Estados Unidos. Você é identificado por um código aleatório. Participar é opcional. Para apagar antes, mande seu código a quem te enviou o link: ${T.id}</p><button data-r="sim">Tenho 18 anos ou mais e quero participar</button><button class="o" data-r="nao">Usar sem guardar meus dados</button></div>`}
+m.innerHTML=`<div class="box"><h1>Antes de começar o teste</h1><p>Tempo de tela, amigos, comunidades, cursos e Premium são simulados: o app não lê o uso do seu celular e nada é cobrado.</p><p style="margin-top:10px">Se você participar, guardamos algumas informações sobre o seu uso, para saber o que funciona e o que precisa melhorar.</p><div class="card"><h2>O que guardamos</h2><ul><li>as opções que você marcar no cadastro, como faixa etária e objetivo</li><li>as partes do app que você usa, por quanto tempo, e o tipo e a duração das atividades que registrar</li><li>o que você achou do app; cada resposta é guardada quando você avança</li></ul></div><div class="card"><h2>O que não guardamos</h2><p>Seu apelido, suas fotos e legendas, suas mensagens e os nomes de amigos e grupos que você adicionar. Isso fica só no seu celular.</p></div><p class="m">Usamos esses dados só para melhorar o Offly e os apagamos até 90 dias após o fim do teste. Eles ficam guardados no Supabase, em um servidor nos Estados Unidos. Você é identificado por um código aleatório. Participar é opcional. Para apagar antes, mande seu código a quem te enviou o link: ${T.id}</p><button data-r="sim">Tenho 18 anos ou mais e quero participar</button><button class="o" data-r="nao">Usar sem guardar meus dados</button></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;const {r,k,v}=b.dataset;falta="";
 if(r==="sim"||r==="nao"){T.aceite=r;guardaT();pedeAceite();if(r==="sim"){anota("entrou",{largura:innerWidth});if(P.ok){T.cad=false;passo()}else{T.passo=-1;passo()}envia()}draw();return}
 if(r==="rever"){T.aceite="";guardaT();pedeAceite();return}
@@ -89,12 +98,15 @@ if(r==="segue"){apresentou=true;pedeAceite();return}
 if(r==="guia"){abreGuia();return}if(r==="entendi"){fechaGuia();return}
 if(r==="nota"){T.notas[k]={...T.notas[k],nota:v,ok:false};guardaT();anota("aba",{aba:rotulo(k),nota:v})}
 if(r==="comenta"){const n=T.notas[k];n.ok=true;guardaT();if((n.texto||"").trim())anota("aba",{aba:rotulo(k),nota:n.nota,comentario:n.texto.trim()});envia()}
-if(r==="abre"){s.tab="Opiniao";viuPremium=false}
+if(r==="abre"){s.tab="Opiniao";viuPremium=T.q>0}
+if(r==="antes"){T.q--;guardaT()}
+if(r==="pula"){delete T.resp[PT[T.q][0]];guardaResp();T.q++;guardaT();envia()}
+if(r==="prox"){falta=confere();if(!falta){guardaResp();T.q++;guardaT();envia()}}
 if(r==="avaliar")viuPremium=true;if(r==="premium")viuPremium=false;
 if(r==="op"){T.resp[k]=v;guardaT()}
-if(r==="refaz")T.enviou=false;
-if(r==="manda"){const n=PT.findIndex(q=>q[3]&&!String(T.resp[q[0]]||"").trim());const q=valor();if(n>=0)falta=`Falta responder a pergunta ${n+1}.`;else if(T.resp.preco==="Não"&&!(q<14.9))falta="Na pergunta sobre o Premium, escreva um valor menor que R$ 14,90, só com números. Pode ser 0.";else{const {quanto,...resp}=T.resp;anota("opiniao",{...resp,pagaria_ate:T.resp.preco==="Sim"?14.9:q,segundos_de_uso:T.seg+(desde?Math.round((Date.now()-desde)/1000):0)});T.enviou=true;guardaT();envia().then(()=>envia())}}
-draw();if(["abre","refaz","avaliar","premium"].includes(r)||(r==="manda"&&T.enviou))scrollTo(0,0)});
+if(r==="refaz"){T.enviou=false;T.q=0;T.guardadas={};viuPremium=false;guardaT()}
+if(r==="manda"){falta=confere();if(!falta){guardaResp();const {quanto,...resp}=T.resp;anota("opiniao",{...resp,pagaria_ate:ate(),segundos_de_uso:T.seg+(desde?Math.round((Date.now()-desde)/1000):0)});T.enviou=true;guardaT();envia().then(()=>envia())}}
+draw();if(["abre","refaz","avaliar","premium","antes"].includes(r)||(["prox","pula"].includes(r)&&!falta)||(r==="manda"&&T.enviou))scrollTo(0,0)});
 if(T.aceite)anota("entrou",{largura:innerWidth});
 // quem volta sempre começa pela aba Hoje, nunca no meio da avaliação
 s.tab="Hoje";
