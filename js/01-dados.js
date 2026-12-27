@@ -1,6 +1,7 @@
 let P={r:{},i:0};try{P=JSON.parse(localStorage.getItem("offly_perfil"))||P}catch(e){}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
-const menor=()=>P.r.idade==="Menos de 18 anos";
+// idade: faixa do cadastro antigo; maior: resposta à confirmação feita ao abrir o chat
+const menor=()=>P.r.idade==="Menos de 18 anos"||P.r.maior===false;
 const saud=()=>{const h=new Date().getHours();return h<12?"Bom dia":h<18?"Boa tarde":"Boa noite"};
 let s={tab:"Hoje",lim:60,uso:0,premium:false,grupos:[],turmas:[],aberto:null,cat:"Tudo",cursos:[],serie:0,desafio:true,amigos:[["Marina",31],["Caio",48],["Bia",72]]};
 try{s={...s,...JSON.parse(localStorage.getItem("offly2"))}}catch(e){}

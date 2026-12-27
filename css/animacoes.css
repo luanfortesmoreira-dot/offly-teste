@@ -33,3 +33,5 @@ nav{gap:2px}nav button{flex:1 1 auto;max-width:none;padding:8px 3px;white-space:
 #aviso.on{transform:translate(-50%,0);opacity:1;visibility:visible}#aviso b{font-size:22px;color:var(--g);display:block}
 .conf{position:fixed;left:50%;top:35%;width:9px;height:9px;background:var(--g);z-index:29;pointer-events:none;animation:conf .9s ease-out both}@keyframes conf{to{transform:translate(var(--x),var(--y)) rotate(220deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.anda{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom,0px));margin:10px 0 calc(-24px - env(safe-area-inset-bottom,0px));padding:14px 0 calc(20px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 14px)}.anda button{padding:12px 20px}
+.metaop{display:flex;justify-content:space-between;gap:10px}.metaop span{font-weight:400;color:var(--mute)}
