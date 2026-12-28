@@ -1,4 +1,5 @@
-:root{color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#121312;--card:#1a1c1b;--g:#4dfa9a;--txt:#b9d8c6;--mute:#7f998b;--line:#2a2f2c}
+/* "only dark" impede que o navegador do celular inverta textos escuros sobre verde (modo escuro forçado) */
+:root{color-scheme:dark;color-scheme:only dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#121312;--card:#1a1c1b;--g:#4dfa9a;--txt:#b9d8c6;--mute:#7f998b;--line:#2a2f2c}
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg);color:var(--txt);font:14px/1.5 Sora,system-ui,sans-serif}
 main{max-width:430px;margin:auto;padding:20px 18px 100px}

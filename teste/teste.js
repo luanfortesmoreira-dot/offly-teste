@@ -50,11 +50,16 @@ document.addEventListener("input",e=>{const k=e.target.dataset.rc;if(k){T.notas[
 // as perguntas mudaram: recomeça a contagem de quem estava no meio
 if(!T.cadV)T.passo=-1;else if(T.cadV===2&&T.passo>=4)T.passo++;
 T.cadV=3;
+// uma vez para todos: reabre as explicações, que não voltavam para quem refazia o cadastro
+if(T.guiaV!==2){T.guiaV=2;T.vistas=[];guardaT()}
 // quem aceitou o teste já confirmou ter 18 anos ou mais
 const confirma18=()=>{if(T.aceite==="sim"&&!sabeIdade()){P.r.maior=true;salva()}};confirma18();
 aoEscolher=(pergunta,resposta)=>{anota("cadastro_passo",{pergunta,resposta});envia()};
 const passoB=passo;
-passo=function(a){passoB(a);if(!P.ok&&P.i>T.passo){T.passo=P.i;if(menor()){T.fila=[];guardaT()}const x=S[P.i];if(typeof x==="number")anota("cadastro_passo",{pergunta:Q[x][0]})}
+passo=function(a){passoB(a);
+// quem faz (ou refaz) o cadastro vê de novo a explicação de cada aba
+if(!P.ok&&T.vistas.length){T.vistas=[];guardaT()}
+if(!P.ok&&P.i>T.passo){T.passo=P.i;if(menor()){T.fila=[];guardaT()}const x=S[P.i];if(typeof x==="number")anota("cadastro_passo",{pergunta:Q[x][0]})}
 if(P.ok&&!T.cad){T.cad=true;const r={};["app","tempo","objetivo","motivos","planos","momentos","automatico"].forEach(k=>r[k]=P.r[k]);anota("cadastro",r);envia()}};
 // perguntas do teste, uma por tela: chave, pergunta, opções (sem opções = texto), obrigatória
 const PT=[["entendeu","Com suas palavras, para que serve o Offly?",0,0],
