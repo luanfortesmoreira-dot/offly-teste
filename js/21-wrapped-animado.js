@@ -89,16 +89,35 @@ const desenhaW=draw;draw=function(){desenhaW();s.tab==="Wrap"&&tela<N?abreW():fe
 const NOITE={f:"#0b0e0c",t:"#ffffff",m:"#9db5a7",n:"#93d3ab",l:"#ffffff2e",b:"#3f7d5c",c:SUAVES};
 // ceu: cores de cima para baixo; morros: do mais distante ao da frente; i: cores da bolinha do botão
 const ESTILOS={
-Noite:{i:["#16273a","#d58b5a"],ceu:["#0d1828","#1b3145","#71525a","#e09a63"],morros:["#46505a","#24393c","#12231d"],n:"#fff3dc",t:"#fbeedb",luz:"#ffd08a",miolo:"#fff0cf",halo:.5,estrela:.7,vulto:"#0c1715",porta:"#ffe3ad"},
-Aurora:{i:["#f7e2bd","#2f6650"],ceu:["#bfdcd3","#e3ead3","#fae3b8","#f6b98a"],morros:["#a3bf9f","#5f9078","#1d4435"],n:"#17392d",t:"#1f4537",luz:"#ee7d45",miolo:"#ffab70",halo:.2,estrela:0,vulto:"#17342a",porta:"#fff8e6"},
-Mata:{i:["#0f3324","#a8dcb4"],ceu:["#06140e","#0f3324","#357556","#b4e0b4"],morros:["#3c7a5b","#1f5039","#0a1f16"],n:"#dcf5df",t:"#d3efd8",luz:"#f1e58d",miolo:"#fffbd2",halo:.42,estrela:.45,vulto:"#06140e",porta:"#f3f7cf"},
+Montanha:{i:["#d9a06a","#24382f"]},
+"Sua foto":{i:["#93d3ab","#f7f3e8"]},
+Desenho:{i:["#16273a","#d58b5a"],ceu:["#0d1828","#1b3145","#71525a","#e09a63"],morros:["#46505a","#24393c","#12231d"],n:"#fff3dc",t:"#fbeedb",luz:"#ffd08a",miolo:"#fff0cf",halo:.5,estrela:.7,vulto:"#0c1715",porta:"#ffe3ad"},
 Cubos:{i:["#0b0e0c","#74b892"]}};
-let estilo="Noite";
+let estilo="Montanha";
 const escreve=g=>(t,x,y,px,cor,o={})=>{g.textAlign=o.a||"left";g.fillStyle=cor;g.font=`${o.p||600} ${px}px ${o.u?'"Bricolage Grotesque"':"Sora"},sans-serif`;while(o.w&&g.measureText(t).width>o.w&&px>20)g.font=`${o.p||600} ${px-=4}px ${o.u?'"Bricolage Grotesque"':"Sora"},sans-serif`;g.fillText(t,x,y);return g.measureText(t).width};
-story=function(){return estilo==="Cubos"?cardCubos():cardPorta()};
+story=function(){return estilo==="Cubos"?cardCubos():estilo==="Desenho"?cardPorta():cardFoto()};
+// ---------- card com foto: a do Offly (número atrás das montanhas) ou a da própria pessoa, que fica só na memória do aparelho ----------
+let minha=null,fotoC=null,fotoErro=false;
+const imagem=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+function carregaFoto(){if(carregaFoto.ja)return;carregaFoto.ja=true;const p=()=>{card="";if(s.tab==="Wrap"&&tela>=N)draw()},x=document.createElement("script");x.src="js/foto-card.js"+(window.PAGINA?"?v="+PAGINA:"");
+x.onload=()=>Promise.all([imagem(FOTO_CARD.fundo),imagem(FOTO_CARD.frente)]).then(l=>{fotoC=l;p()}).catch(x.onerror);x.onerror=()=>{fotoErro=true;if(estilo==="Montanha")estilo="Desenho";p()};document.head.append(x)}
+function dadosCard(){const m=MESES[mes],ativ=m[4].reduce((t,a)=>t+a[1],0);return[{a:"Recuperei",v:""+m[1],d:"horas dos vídeos curtos",c:m[1],k:"1 hora recuperada",b:m[1]+"h",r:"recuperadas"},{a:"Vivi",v:""+ativ,d:"atividades fora da tela",c:ativ,k:"1 atividade",b:""+ativ,r:"atividades"},{a:"O que mais fiz foi",v:m[3],d:"fora da tela",c:m[4][0][1],k:`1 vez que escolhi ${m[3]}`,b:m[3],r:"minha favorita"}].filter((_,i)=>incluir.includes(i))}
+function cardFoto(){const eu=estilo==="Sua foto";if(eu?!minha:!fotoC)return "";const c=document.createElement("canvas");c.width=1080;c.height=1920;const g=c.getContext("2d"),tx=escreve(g),cr="#fbf6ea",C={a:"center",w:900},U={a:"center",u:1,p:800,w:930},dados=dadosCard(),h=dados[0],nu=h&&/^\d+$/.test(h.v),F=eu?minha:fotoC[0];
+const z=Math.max(1080/F.width,1920/F.height);g.drawImage(F,(1080-F.width*z)/2,(1920-F.height*z)/2,F.width*z,F.height*z);
+const veu=(y0,y1,a,b)=>{const q=g.createLinearGradient(0,y0,0,y1);q.addColorStop(0,`rgba(9,20,15,${a})`);q.addColorStop(1,`rgba(9,20,15,${b})`);g.fillStyle=q;g.fillRect(0,Math.min(y0,y1),1080,Math.abs(y1-y0))};
+veu(0,520,eu?.62:.4,0);if(eu){veu(820,1240,0,.72);veu(1240,1920,.72,.94)}
+const base=()=>{veu(1180,1500,0,.66);veu(1500,1920,.66,.9);g.shadowColor="#0a1512aa";g.shadowBlur=18};
+if(eu){if(h){tx(h.a,540,1010,54,cr,C);tx(h.v,540,nu?1310:1240,nu?370:260,cr,U);tx(h.d,540,nu?1392:1330,46,cr,C)}else{tx("Menos tela.",540,1190,160,cr,U);tx("Mais vida.",540,1350,160,cr,U)}}
+else if(h){tx(h.a,540,412,56,cr,C);if(nu){tx(h.v,540,895,650,cr,U);g.drawImage(fotoC[1],0,700)}else tx(h.v,540,690,300,cr,U);base();tx(h.d,540,nu?1128:780,48,cr,C);g.shadowColor="transparent"}
+else{base();g.shadowColor="transparent";tx("Menos tela.",540,590,170,cr,U);tx("Mais vida.",540,760,170,cr,U)}
+tx("Offly",E0,300,56,cr,{u:1,p:800});const lw=g.measureText("Offly").width;tx(".",E0+lw,300,56,VERDE,{u:1,p:800});tx(MESES[mes][0],984,298,34,cr,{a:"right"});
+// um cubo por hora (ou atividade), lado a lado
+if(h){const n=h.c,p=Math.min(46,860/n);for(let i=0;i<n;i++)cubo(g,540+(i-(n-1)/2)*p,1482,p*.46,SUAVES);tx(`Cada cubo é ${h.k}`,540,1552,28,cr,{...C,p:400})}
+const resto=dados.slice(1);if(resto.length)resto.forEach((d,i)=>{const X=resto.length>1?[310,770][i]:540;tx(d.b,X,1648,68,cr,{...U,w:400});tx(d.r,X,1694,30,cr,C)});else tx("Menos tempo rolando. Mais tempo vivendo.",540,1650,40,cr,C);
+tx("Sua vida acontece fora da tela.",540,1782,34,cr,C);tx("Dados de exemplo",540,1826,24,"#fbf6ebb8",{...C,p:400});return c.toDataURL("image/jpeg",.93)}
 // o celular é uma porta aberta no morro: a pessoa sai dele a pé e cada luz no céu é 1 hora (ou 1 atividade)
 function cardPorta(){const m=MESES[mes],e=ESTILOS[estilo],c=document.createElement("canvas");c.width=1080;c.height=1920;const g=c.getContext("2d"),tx=escreve(g),C={a:"center"},U={a:"center",u:1,p:800,w:900};
-const ativ=m[4].reduce((t,a)=>t+a[1],0),dados=[{a:"Recuperei",v:""+m[1],d:"horas dos vídeos curtos",c:m[1],k:"Cada luz é 1 hora recuperada",b:m[1]+"h",r:"recuperadas"},{a:"Vivi",v:""+ativ,d:"atividades fora da tela",c:ativ,k:"Cada luz é 1 atividade",b:""+ativ,r:"atividades"},{a:"O que mais fiz foi",v:m[3],d:"fora da tela",c:m[4][0][1],k:`Cada luz é 1 vez que escolhi ${m[3]}`,b:m[3],r:"minha favorita"}].filter((_,i)=>incluir.includes(i)),h=dados[0];
+const dados=dadosCard(),h=dados[0];
 const ceu=g.createLinearGradient(0,0,0,1390);[0,.42,.78,1].forEach((p,i)=>ceu.addColorStop(p,e.ceu[i]));g.fillStyle=ceu;g.fillRect(0,0,1080,1920);
 const bola=(x,y,r,cor,a)=>{g.globalAlpha=a;g.fillStyle=cor;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();g.globalAlpha=1},halo=(x,y,r,cor,a)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,cor);q.addColorStop(1,cor+"00");g.globalAlpha=a;g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r);g.globalAlpha=1};
 for(let i=0;i<90&&e.estrela;i++)bola(sorte(i)*1080,sorte(i+300)*1000,1+sorte(i+90)*2,"#fff",e.estrela*(.2+.6*sorte(i+500)));
@@ -123,7 +142,7 @@ const n=h?h.c:12,ps=[];let dist=150;for(let i=0;ps.length<n&&i<9000;i++){if(i%40
 ps.forEach(([X,Y],i)=>{const r=17+sorte(i+70)*13;halo(X,Y,r*4.6,e.luz,e.halo);g.fillStyle=e.luz;g.beginPath();g.roundRect(X-r*.8,Y-r*1.1,r*1.6,r*2.2,r*.55);g.fill();g.fillStyle=e.miolo;g.beginPath();g.roundRect(X-r*.5,Y-r*.2,r,r*1.05,r*.4);g.fill()});
 texto();
 // morro da frente com os outros dados
-morro(e.morros[2],1478,16,4,.3);const cr="#f7f3e8",resto=dados.slice(1);if(h)tx(h.k,540,1552,30,cr,{...C,p:400,w:900});
+morro(e.morros[2],1478,16,4,.3);const cr="#f7f3e8",resto=dados.slice(1);if(h)tx(`Cada luz é ${h.k}`,540,1552,30,cr,{...C,p:400,w:900});
 if(resto.length)resto.forEach((d,i)=>{const X=resto.length>1?[310,770][i]:540;tx(d.b,X,1648,68,cr,{...U,w:400});tx(d.r,X,1694,30,cr,C)});else tx("Menos tempo rolando. Mais tempo vivendo.",540,1650,40,cr,{...C,w:900});
 tx("Sua vida acontece fora da tela.",540,1782,34,cr,C);tx("Dados de exemplo",540,1826,24,"#f7f3e8b8",{...C,p:400});return c.toDataURL("image/png")}
 const E0=96;
@@ -140,12 +159,16 @@ const resto=dados.slice(1);if(h)tx(h.k,E,1456,28,e.m,{p:400});fio(1490);
 if(resto.length)resto.forEach((d,i)=>{const x=E+i*(R-E)/2+(i?24:0);tx(d.v,x,1580,60,e.t,{u:1,p:800,w:(R-E)/2-40});tx(d.r,x,1628,30,e.m)});
 else tx("Menos tempo rolando. Mais tempo vivendo.",E,1580,40,e.t,{w:R-E});
 tx("Sua vida acontece fora da tela.",E,1744,34,e.t);tx("Dados de exemplo",R,1744,24,e.m,{a:"right",p:400});return c.toDataURL("image/png")};
-const arquivo=()=>{const b=atob(card.split(",")[1]),u=new Uint8Array(b.length);for(let i=0;i<u.length;i++)u[i]=b.charCodeAt(i);return new File([u],"offly-wrapped.png",{type:"image/png"})};
+const arquivo=()=>{const b=atob(card.split(",")[1]),u=new Uint8Array(b.length);for(let i=0;i<u.length;i++)u[i]=b.charCodeAt(i);const t=card.slice(5,card.indexOf(";"));return new File([u],nomeA(),{type:t})};
+let erroF="";const nomeA=()=>"offly-wrapped."+(card.startsWith("data:image/jpeg")?"jpg":"png");
+document.addEventListener("change",e=>{const i=e.target;if(!("fotoCard" in i.dataset)||!i.files[0])return;const u=URL.createObjectURL(i.files[0]);imagem(u).then(f=>{
+// reduz para a foto não pesar na memória do celular
+const k=Math.min(1,2200/Math.max(f.width,f.height)),c=document.createElement("canvas");c.width=f.width*k;c.height=f.height*k;c.getContext("2d").drawImage(f,0,0,c.width,c.height);minha=c;erroF=""}).catch(()=>{erroF="Não conseguimos abrir essa foto. Tente outra."}).finally(()=>{URL.revokeObjectURL(u);card="";draw()})});
 let podeSh=false;try{podeSh=!!navigator.canShare&&navigator.canShare({files:[new File([new Uint8Array(1)],"a.png",{type:"image/png"})]})}catch(e){}
-V.Wrap=()=>{if(tela<N)return "";if(!card)card=story();
-return `<button class="o" data-z="perfil" style="margin-top:16px">Voltar</button><h1>Seu card está pronto</h1><img class="foto cardw" src="${card}" alt="Card do Offly Wrapped de ${MESES[mes][0]}, estilo ${estilo}">
+V.Wrap=()=>{carregaFoto();if(tela<N)return "";if(!card)card=story();const pede=estilo==="Sua foto",botF=`<p class="acoes"><label class="bt${minha?" o":""} fotob">${minha?"Trocar foto":"Escolher foto"}<input type="file" accept="image/*" data-foto-card></label></p>`;
+return `<button class="o" data-z="perfil" style="margin-top:16px">Voltar</button><h1>${card?"Seu card está pronto":"Monte seu card"}</h1>${card?`<img class="foto cardw" src="${card}" alt="Card do Offly Wrapped de ${MESES[mes][0]}, estilo ${estilo}">`:`<div class="cardw espera" role="status">${pede?`<p>Escolha uma foto sua para o fundo do card.</p>${botF}`:"Preparando seu card…"}</div>`}
 <div class="est" role="group" aria-label="Estilo do card">${Object.entries(ESTILOS).map(([k,e])=>`<button class="o" data-e="${k}" aria-pressed="${k===estilo}"><i style="background:linear-gradient(135deg,${e.i[0]} 50%,${e.i[1]} 50%)"></i>${k}</button>`).join("")}</div>
-<p class="acoes">${podeSh?'<button data-e="+share">Compartilhar</button>':""}<a class="bt${podeSh?" o":""}" href="${card}" download="offly-wrapped.png">Salvar imagem</a></p><p class="m">Você também pode tocar e segurar a imagem para salvar. Os números são exemplos.</p>
+${pede?`${minha?botF:""}${erroF?`<p class="m" role="alert">${erroF}</p>`:""}<p class="m">Sua foto não sai do seu aparelho e não fica guardada no app.</p>`:""}${card?`<p class="acoes">${podeSh?'<button data-e="+share">Compartilhar</button>':""}<a class="bt${podeSh?" o":""}" href="${card}" download="${nomeA()}">Salvar imagem</a></p><p class="m">Você também pode tocar e segurar a imagem para salvar. Os números são exemplos.</p>`:""}
 <h2 style="margin-top:20px">O que aparece no card</h2>${["Tempo recuperado","Atividades realizadas","Atividade favorita"].map((o,i)=>`<button class="op" data-z="inc" data-v="${i}" aria-pressed="${incluir.includes(i)}">${o}</button>`).join("")}
 <h2 style="margin:20px 0 8px">Assistir de novo</h2><div class="chips">${MESES.map((m,i)=>`<button class="o" data-z="mes" data-v="${i}">${m[0]}</button>`).join("")}</div>`};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-e]");if(!b)return;if(b.dataset.e==="+share"){navigator.share({files:[arquivo()]}).catch(()=>{});return}estilo=b.dataset.e;card="";draw()});
