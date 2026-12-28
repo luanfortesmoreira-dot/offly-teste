@@ -1,6 +1,6 @@
-/* VISUAL NOVO. Carregado por js/00-visual.js. Nada aqui atinge o cadastro (#ob), o Wrapped (#wrap) nem a apresentação do teste (#aceite).
+/* VISUAL NOVO. Carregado por js/00-visual.js. Nada aqui atinge o cadastro (#ob), o Wrapped (#wrap) ; a apresentação e o aceite do teste (#aceite) têm um bloco próprio no fim.
    Regras: verde só para ação, progresso e conquista; um bloco verde cheio por tela; cubo = algo conquistado; agrupar em listas em vez de empilhar cards. */
-main,nav,#aviso,#guia{
+main,nav,#aviso,#guia,#aceite{
 --bg:#121312;--s1:#1a1d1b;--s2:#242825;--s3:#2f3531;--line:#ffffff14;--alto:#f4f8f5;--txt:#cbd5ce;--mute:#929f97;--g:#4dfa9a;--sobre:#07150d;--veu:#4dfa9a1c;
 --e1:4px;--e2:8px;--e3:12px;--e4:16px;--e5:24px;--e6:36px;--pad:20px;--r1:12px;--r2:18px;--r3:26px;--sombra:0 18px 40px #0006;
 --t1:12px;--t2:14px;--t3:16px;--t4:20px;--t5:28px;--t6:60px;--mola:cubic-bezier(.2,1.3,.4,1)}
@@ -143,3 +143,12 @@ main img{animation:none}#cubos.app{opacity:.22}#cubos.app .grupo:nth-child(1),#c
 main .notas button{min-height:42px;font-size:13px;padding:8px 14px}main .plano>div{border:0;background:var(--s2)}main .plano .pago{background:var(--veu)}main #opiniao{min-height:36px;padding:6px 14px;font-size:var(--t1)}
 main button[data-z=perfil]{background:none;color:var(--mute);padding-left:0}main .est button{background:var(--s2)}main .est button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--g);color:var(--alto)}main .cardw{width:min(100%,300px);border:0;border-radius:24px;box-shadow:0 26px 70px #000a}
 @media(max-width:350px){main{--pad:16px;padding-inline:16px}main h1{font-size:25px}nav button{font-size:9px;letter-spacing:-.05em}.m3 small,.cur .ai{display:none}main .opf button{padding:6px 8px;gap:6px;font-size:12px}.m3 b{font-size:12px}.degraus svg{width:72px}main .mis,main .cur{padding:14px;gap:10px}main .ini{width:36px;height:36px}.temas{grid-template-columns:repeat(3,1fr)}.saldo .escada{width:90px}.wrapb svg{width:130px}.torre .escada{width:120px}}
+/* apresentação e aceite do teste: só aparência, textos em teste/teste.js */
+#aceite{color:var(--txt);font-size:var(--t2);background:radial-gradient(100% 46% at 50% 0,#17402b,#12131200) no-repeat,var(--bg)}#aceite .box{max-width:430px}
+#aceite h1{color:var(--alto);font-size:var(--t5);line-height:1.15;letter-spacing:-.035em;margin:var(--e4) 0;text-wrap:balance}#aceite h2{color:var(--alto);font-size:var(--t3);letter-spacing:-.015em;margin-bottom:4px}#aceite .m{color:var(--mute);line-height:1.55}
+#aceite .monta{padding-top:var(--e2)}#aceite .monta .cubo1{width:64px}
+#aceite .lema{border:0;padding:0;font-size:var(--t4);line-height:1.35;letter-spacing:-.02em;color:var(--g);text-wrap:balance}
+#aceite .card{background:var(--s1);border:0;border-radius:var(--r3);padding:18px;margin:var(--e3) 0}#aceite .card.ci{display:grid;grid-template-columns:42px 1fr;gap:0 14px}#aceite .ci .ai{grid-row:span 2}#aceite .ci p{font-size:13px;line-height:1.5}
+#aceite ul{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px}#aceite li{display:grid;grid-template-columns:18px 1fr;gap:10px}#aceite li:before{content:"";width:8px;height:8px;border-radius:3px;background:var(--g);margin:7px 0 0 4px}
+#aceite button{min-height:54px;border:0;border-radius:var(--r2);font-size:15px}#aceite button.o{background:var(--s3);color:var(--alto)}#aceite button:focus-visible{outline:2px solid var(--alto);outline-offset:3px}
+#aceite [data-r=segue]{position:sticky;bottom:0;box-shadow:0 16px 0 14px var(--bg);margin-top:var(--e5)}
